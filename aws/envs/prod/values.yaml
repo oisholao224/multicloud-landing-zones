@@ -1,0 +1,27 @@
+# Single source of truth for this AWS account/environment.
+name: acme-prod
+region: us-east-1
+state:
+  bucket: acme-prod-tfstate-111122223333
+  key: aws/prod/terraform.tfstate
+  lock_table: acme-tfstate-locks
+tags:
+  environment: prod
+  owner: platform-team
+  managed-by: terraform
+vpc:
+  cidr: 10.60.0.0/16
+  azs: [us-east-1a, us-east-1b, us-east-1c]
+  subnet_newbits: 4
+  single_nat_gateway: false
+  flow_log_retention_days: 365
+security:
+  trail_bucket_name: acme-prod-cloudtrail-111122223333
+  log_retention_days: 2555        # 7 years
+  security_hub_standards:
+    - cis-aws-foundations-benchmark/v/1.4.0
+    - aws-foundational-security-best-practices/v/1.0.0
+  password_policy:
+    minimum_length: 14
+    max_age_days: 90
+    reuse_prevent: 24

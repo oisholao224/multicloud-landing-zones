@@ -1,0 +1,41 @@
+name: acme-prod
+subscription_id: 00000000-0000-0000-0000-000000000000
+location: eastus2
+state:
+  resource_group_name: acme-tfstate-rg
+  storage_account_name: acmetfstateprod
+  container_name: tfstate
+  key: azure/prod.tfstate
+tags:
+  environment: prod
+  owner: platform-team
+  cost-center: platform
+log_retention_days: 90
+hub:
+  address_space: [10.70.0.0/22]
+  subnets:
+    AzureFirewallSubnet: 10.70.0.0/26
+    AzureBastionSubnet: 10.70.0.64/26
+    GatewaySubnet: 10.70.0.128/27
+    shared-services: 10.70.1.0/24
+spokes:
+  app:
+    address_space: [10.71.0.0/20]
+    subnets:
+      web: 10.71.0.0/24
+      api: 10.71.1.0/24
+    allow_inbound_from_hub_ports: ["443"]
+  data:
+    address_space: [10.72.0.0/20]
+    subnets:
+      sql: 10.72.0.0/24
+    allow_inbound_from_hub_ports: ["1433", "5432"]
+governance:
+  allowed_locations: [eastus2, centralus]
+  required_tags: [environment, owner, cost-center]
+  defender_plans: [VirtualMachines, StorageAccounts, KeyVaults, SqlServers, Containers, Arm]
+  budget:
+    amount: 25000
+    start_date: "2026-01-01T00:00:00Z"
+    thresholds: [80, 100, 110]
+    contact_emails: [finops@example.com, platform-leads@example.com]

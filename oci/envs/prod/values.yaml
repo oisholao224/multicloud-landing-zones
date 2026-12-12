@@ -1,0 +1,29 @@
+name: acme-prod
+tenancy_id: ocid1.tenancy.oc1..exampleuniqueid
+region: us-ashburn-1
+state:
+  # OCI Object Storage via the S3-compatible backend
+  bucket: acme-tfstate
+  key: oci/prod.tfstate
+  namespace: examplenamespace
+freeform_tags:
+  environment: prod
+  owner: platform-team
+compartments: [network, security, apps]
+network:
+  vcn_cidr: 10.80.0.0/16
+  public_subnet_cidr: 10.80.0.0/24
+  private_subnet_cidr: 10.80.10.0/24
+  admin_cidrs: [10.70.0.0/22]      # via site-to-site VPN from the Azure hub
+security:
+  group_policies:
+    network-admins:
+      - manage virtual-network-family
+      - read all-resources
+    app-operators:
+      - manage instance-family
+      - use virtual-network-family
+      - read all-resources
+    auditors:
+      - inspect all-resources
+      - read audit-events
